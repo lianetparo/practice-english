@@ -588,7 +588,7 @@
       throw Error(
         tr("预览版请手动填写翻译", "Enter translation manually in preview"),
       );
-    for (const op of ["translate", "microsoft", "fallback"])
+    for (const op of ["microsoft", "fallback", "translate"])
       try {
         let j = JSON.parse(decode(await call(op, "text", enc.encode(x.s))));
         let s =

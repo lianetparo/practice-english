@@ -10,7 +10,7 @@ For the Rust-backed local edition, run Start.command on macOS, start.bat on Wind
 
 The optional macOS setup-mac.command uses Homebrew and downloads the English-only Whisper Small.en model (466 MiB). Alternatively set PE_MODEL to its absolute path. Media requires FFmpeg, links require yt-dlp, transcription and word matching require whisper-cli. Pair one local media file with timed captions to skip transcription. Text PDFs need pdftotext, DOCX needs unzip, legacy DOC needs macOS textutil. Match counts measure transcript overlap, not pronunciation. Waveforms are illustrative for text and large files.
 
-Clicking “Show Chinese” uses a saved translation or sends the sentence to Google then, on failure, Microsoft Edge translation (temporary token, no user API key) and finally MyMemory without another prompt. Online services can change or impose quotas. Only import permitted materials and follow provider terms. No cookies or bundled media. External tools, models and third-party dependencies have separate licenses.
+Clicking “Show Chinese” uses a saved translation or sends the sentence to Microsoft Edge translation (temporary token, no user API key), then on failure to MyMemory and finally to Google without another prompt. Online services can change or impose quotas. Only import permitted materials and follow provider terms. No cookies or bundled media. External tools, models and third-party dependencies have separate licenses.
 
 ## macOS desktop development build
 

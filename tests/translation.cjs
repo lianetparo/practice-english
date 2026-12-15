@@ -24,7 +24,7 @@ async function test(winner) {
   await dom.translation.onclick();
   assert(dom.zhText.hidden);
   await dom.translation.onclick();
-  const order = ['translate','microsoft','fallback'];
+  const order = ['microsoft','fallback','translate'];
   assert.deepEqual(calls,order.slice(0,order.indexOf(winner)+1));
 }
 fs.writeFileSync(dir+'/curl', '#!'+process.execPath+'\n'+`
@@ -42,11 +42,11 @@ switch(url.hostname) {
       url.searchParams.get('to')!=='zh-Hans') process.exit(1);
     console.log(winner==='microsoft'?'[{"translations":[{"text":"microsoft"}]}]':'[]'); break;
   case 'api.mymemory.translated.net':
-    if(input!==sentence) process.exit(1);
+    if(input!==sentence || winner!=='fallback') process.exit(28);
     console.log('{"responseStatus":200,"responseData":{"translatedText":"fallback"}}'); break;
   default:process.exit(1)
 }`,{mode:0o755});
 (async()=>{
-  for(const winner of ['translate','microsoft','fallback']) await test(winner);
-  console.log('PASS: click, Google timeout, Microsoft, MyMemory, cache');
+  for(const winner of ['microsoft','fallback','translate']) await test(winner);
+  console.log('PASS: click, Microsoft, MyMemory timeout, Google last, cache');
 })().finally(()=>fs.rmSync(dir,{recursive:true,force:true}));
