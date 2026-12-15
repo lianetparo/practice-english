@@ -133,7 +133,7 @@
         })));
     }
     const tr = (zh, en) => (state.en ? en : zh);
-    const lesson = () => state.lessons[0], cue = () => lesson().lines[lesson().pos];
+    const lesson = () => state.lessons.find(l => l.id === state.activeLessonId) ?? state.lessons[0], cue = () => lesson().lines[lesson().pos];
     const dialog = document.querySelector("dialog"), panel = $("panel");
     function openPanel(title, ...nodes) {
         stop();
@@ -268,7 +268,9 @@
     function select(l) {
         if (busy)
             return;
-        state.lessons = [l, ...state.lessons.filter((x) => x !== l)];
+        if (!state.lessons.some(item => item.id === l.id))
+            state.lessons.unshift(l);
+        state.activeLessonId = l.id;
         dialog.close();
         choose(l.pos);
     }
@@ -719,7 +721,12 @@
         $("nav").replaceChildren(button(tr("◷　学习记录", "◷  History"), historyPanel), button(tr("◇　生词本", "◇  Vocabulary"), vocab), button(tr("♬　我的录音", "♬  Recordings"), recordings));
         $("list").replaceChildren(...state.lessons.map((y) => {
             let b = button((l === y ? "▶  " : "") + y.title, () => select(y));
+            b.title = y.title;
             b.classList.toggle("active", l === y);
+            if (l === y)
+                b.setAttribute("aria-current", "true");
+            const progress = (y.pos + 1) + " / " + y.lines.length;
+            b.append(el("small", tr("第 " + progress + " 句", "Sentence " + progress)));
             return b;
         }));
         let modes = [

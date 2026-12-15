@@ -431,3 +431,15 @@ textarea {
   .practice > .row:first-child { flex-wrap:wrap; gap:6px }
   #lessonLink { flex:1 1 80px; max-width:none }
 }
+
+#list { min-width: 0 }
+#list button { padding-block: 9px }
+#list button small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+#list button.active small { color: var(--accent) }

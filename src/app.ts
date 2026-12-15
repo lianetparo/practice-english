@@ -17,6 +17,7 @@
   };
   type State = {
     lessons: Lesson[];
+    activeLessonId?: string;
     words: string[];
     en: boolean;
     dark: boolean;
@@ -175,7 +176,7 @@
     );
   }
   const tr = (zh: string, en: string) => (state.en ? en : zh);
-  const lesson = () => state.lessons[0],
+  const lesson = () => state.lessons.find(l => l.id === state.activeLessonId) ?? state.lessons[0],
     cue = () => lesson().lines[lesson().pos];
   const dialog = document.querySelector("dialog")!,
     panel = $("panel");
@@ -331,7 +332,8 @@
   }
   function select(l: Lesson) {
     if (busy) return;
-    state.lessons = [l, ...state.lessons.filter((x) => x !== l)];
+    if (!state.lessons.some(item => item.id === l.id)) state.lessons.unshift(l);
+    state.activeLessonId = l.id;
     dialog.close();
     choose(l.pos);
   }
@@ -780,7 +782,11 @@
     $("list").replaceChildren(
       ...state.lessons.map((y) => {
         let b = button((l === y ? "▶  " : "") + y.title, () => select(y));
+        b.title = y.title;
         b.classList.toggle("active", l === y);
+        if (l === y) b.setAttribute("aria-current", "true");
+        const progress = (y.pos + 1) + " / " + y.lines.length;
+        b.append(el("small", tr("第 " + progress + " 句", "Sentence " + progress)));
         return b;
       }),
     );

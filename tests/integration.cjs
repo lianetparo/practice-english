@@ -176,6 +176,24 @@ async function run() {
   await wait();
   assert.equal(q("#lessonLink").textContent, source);
   assert(!q("#lessonLink").hidden);
+  const first = q("#list button").title;
+  const second = q("#list button:nth-child(2)").title;
+  click("#list button:nth-child(2)");
+  await wait();
+  assert.equal(q("#list button").title, first);
+  assert.equal(q("#list button:nth-child(2)").getAttribute("aria-current"), "true");
+  assert.equal(q("#title").textContent, second);
+  assert(q("#lessonLink").hidden);
+  w.close();
+  w = mount();
+  await wait();
+  assert.equal(q("#title").textContent, second);
+  assert(q("#list button:nth-child(2)").classList.contains("active"));
+  click("#list button");
+  await wait();
+  assert.equal(q("#lessonLink").textContent, source);
+  assert(q("#list button").classList.contains("active"));
+  console.log("PASS: stable sidebar order, selection, reload and link switching");
   w.close();
   console.log(
     "PASS: UI + Rust + SQLite · blind reveal, vocabulary, import, progress, theme, VTT, snapshot recovery",

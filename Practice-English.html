@@ -431,6 +431,18 @@ textarea {
   .practice > .row:first-child { flex-wrap:wrap; gap:6px }
   #lessonLink { flex:1 1 80px; max-width:none }
 }
+
+#list { min-width: 0 }
+#list button { padding-block: 9px }
+#list button small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+#list button.active small { color: var(--accent) }
 </style>
 <body><aside><strong><i>▮</i> Practice English</strong><button class="green" id="add"></button><nav id="nav"></nav><small id="recent"></small><div id="list"></div><footer><button id="settings"></button></footer></aside>
 <main><header><h2 id="title"></h2><button id="lang"></button><button id="theme" aria-label="Theme">◐</button></header>
@@ -577,7 +589,7 @@ textarea {
         })));
     }
     const tr = (zh, en) => (state.en ? en : zh);
-    const lesson = () => state.lessons[0], cue = () => lesson().lines[lesson().pos];
+    const lesson = () => state.lessons.find(l => l.id === state.activeLessonId) ?? state.lessons[0], cue = () => lesson().lines[lesson().pos];
     const dialog = document.querySelector("dialog"), panel = $("panel");
     function openPanel(title, ...nodes) {
         stop();
@@ -712,7 +724,9 @@ textarea {
     function select(l) {
         if (busy)
             return;
-        state.lessons = [l, ...state.lessons.filter((x) => x !== l)];
+        if (!state.lessons.some(item => item.id === l.id))
+            state.lessons.unshift(l);
+        state.activeLessonId = l.id;
         dialog.close();
         choose(l.pos);
     }
@@ -1163,7 +1177,12 @@ textarea {
         $("nav").replaceChildren(button(tr("◷　学习记录", "◷  History"), historyPanel), button(tr("◇　生词本", "◇  Vocabulary"), vocab), button(tr("♬　我的录音", "♬  Recordings"), recordings));
         $("list").replaceChildren(...state.lessons.map((y) => {
             let b = button((l === y ? "▶  " : "") + y.title, () => select(y));
+            b.title = y.title;
             b.classList.toggle("active", l === y);
+            if (l === y)
+                b.setAttribute("aria-current", "true");
+            const progress = (y.pos + 1) + " / " + y.lines.length;
+            b.append(el("small", tr("第 " + progress + " 句", "Sentence " + progress)));
             return b;
         }));
         let modes = [
