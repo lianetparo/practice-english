@@ -42,3 +42,5 @@ web/index.html
 web/style.css
 packaging/source-files.txt
 tests/translation.cjs
+CHANGELOG.md
+MAINTENANCE.md
