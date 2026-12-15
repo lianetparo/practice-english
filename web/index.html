@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Practice English</title><link rel="stylesheet" href="style.css">
+<body><aside><strong><i>▮</i> Practice English</strong><button class="green" id="add"></button><nav id="nav"></nav><small id="recent"></small><div id="list"></div><footer><button id="settings"></button></footer></aside>
+<main><header><h2 id="title"></h2><button id="lang"></button><button id="theme" aria-label="Theme">◐</button></header>
+<div id="modes"></div>
+<section><article class="sound"><div class="row"><span id="source"></span><span id="number"></span></div><canvas id="wave" width="1000" height="220"></canvas><div class="row"><button id="listen">▶</button><input aria-label="Seek" id="seek" type="range" min="0" max="1000" value="0"><span id="clock"></span></div></article>
+<article class="transcript"><b id="subs"></b><div id="lines"></div></article></section>
+<article class="practice"><div class="row"><b id="mode"></b><button id="editLink" hidden></button><a id="lessonLink" target="_blank" rel="noopener noreferrer" hidden></a><select aria-label="Speed" id="speed"><option>0.6×</option><option>0.8×</option><option selected>1×</option><option>1.2×</option><option>1.5×</option></select></div>
+<div id="sentence"></div><div id="zhText" aria-live="polite" hidden></div><button id="translation" aria-controls="zhText"></button> <button id="editZh" hidden></button>
+<div class="controls"><button id="prev"></button><button id="play"></button><button class="green" id="record"></button><button id="replay"></button><button id="next"></button></div>
+<div class="row bottom"><span id="score"></span><button id="loop"></button></div></article>
+<div id="notice" role="status"></div></main>
+<dialog><div class="row"><h3></h3><button id="close">✕</button></div><div id="panel"></div></dialog><script src="app.js"></script></body></html>

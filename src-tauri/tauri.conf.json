@@ -1,0 +1,22 @@
+{
+  "productName": "Practice English",
+  "version": "0.1.0",
+  "identifier": "app.practiceenglish.study",
+  "build": { "frontendDist": "../web" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Practice English",
+        "width": 1230,
+        "height": 840,
+        "minWidth": 740,
+        "minHeight": 600
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; media-src 'self' blob:; style-src 'self'; object-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": { "active": true, "targets": "all", "icon": ["icons/icon.png","icons/icon.icns","icons/icon.ico"] }
+}

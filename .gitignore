@@ -1,0 +1,14 @@
+target/
+node_modules/
+.DS_Store
+*.sqlite*
+*.bin
+*.wav
+*.webm
+*.mp3
+*.zip
+.env*
+cookies*.txt
+src-tauri/gen/
+dist/
+src-tauri/runtime/

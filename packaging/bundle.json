@@ -1,0 +1,10 @@
+{
+  "bundle": {
+    "resources": ["runtime/"],
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper" },
+      "nsis": { "installMode": "currentUser", "languages": ["English", "SimpChinese"], "displayLanguageSelector": true }
+    },
+    "macOS": { "minimumSystemVersion": "13.0" }
+  }
+}
