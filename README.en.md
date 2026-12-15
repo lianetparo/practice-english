@@ -2,7 +2,15 @@
 
 [中文](README.md) · Development preview 0.1
 
-Practice listening and shadowing with your own material. Open Practice-English.html in a modern browser for a standalone sample. Paste English or select TXT, VTT or SRT. Choose Blind, Listen, Shadow or Continuous. Click words to pronounce or save them. The preview uses browser speech and IndexedDB. It does not run Whisper.
+Practice listening and shadowing with your own material.
+
+**Why did I build a desktop app and skip the mobile version?**
+
+I’d pick up my phone to practice a few sentences, see a notification and tap it without thinking. By the time I got back, I’d forgotten where I was in the sentence.
+
+It can take a few tries to match the speaker’s rhythm. One quick reply is enough to break it. So I put my phone aside and sit down at my computer to finish the whole passage in one go.
+
+Open Practice-English.html in a modern browser for a standalone sample. Paste English or select TXT, VTT or SRT. Choose Blind, Listen, Shadow or Continuous. Click words to pronounce or save them. The preview uses browser speech and IndexedDB. It does not run Whisper.
 
 During shadowing, press Record to start and Replay to stop and hear the latest take. Stop saves without playing. Imported URLs appear beside playback speed.
 
