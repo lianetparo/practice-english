@@ -254,7 +254,7 @@
         set("listen", "▶");
         set("play", tr("▷ 听原音", "▷ Listen"));
     }
-    function choose(n) {
+    function choose(n, autoplay = false) {
         if (busy || n < 0 || n >= lesson().lines.length)
             return;
         stop();
@@ -264,6 +264,8 @@
         translationEpoch++;
         save();
         render();
+        if (autoplay)
+            void play();
     }
     function select(l) {
         if (busy)
@@ -326,8 +328,7 @@
             if (loop)
                 play();
             else if (mode === 3 && l.pos + 1 < l.lines.length) {
-                choose(l.pos + 1);
-                play();
+                choose(l.pos + 1, true);
             }
         }
         if (l.media && x.t != null) {
@@ -390,8 +391,8 @@
         loop = !loop;
         render();
     };
-    $("prev").onclick = () => choose(lesson().pos - 1);
-    $("next").onclick = () => choose(lesson().pos + 1);
+    $("prev").onclick = () => choose(lesson().pos - 1, true);
+    $("next").onclick = () => choose(lesson().pos + 1, true);
     $("theme").onclick = () => {
         state.dark = !state.dark;
         save();
@@ -758,8 +759,7 @@
         let lines = $("lines");
         lines.replaceChildren(...l.lines.map((v, i) => {
             let b = button(hidden ? "• • •" : v.s, () => {
-                choose(i);
-                play();
+                choose(i, true);
             });
             b.prepend(el("small", String(i + 1).padStart(2, "0")));
             b.classList.toggle("active", i === l.pos);

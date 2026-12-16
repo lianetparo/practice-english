@@ -25,6 +25,9 @@ function mount() {
       },
     },
   });
+  w.spoken = [];
+  w.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  w.speechSynthesis = {cancel(){}, speak(u){w.spoken.push(u)}};
   w.HTMLMediaElement.prototype.pause = () => {};
   w.HTMLCanvasElement.prototype.getContext = () => ({
     clearRect() {},
@@ -152,6 +155,12 @@ async function run() {
   assert(!q("#lessonLink").hasAttribute("href"));
   click("#next");
   assert.equal(q("#sentence").textContent, "Next.");
+  assert.equal(w.spoken.at(-1)?.text, "Next.");
+  assert(q("#next").disabled);
+  click("#prev");
+  assert.equal(w.spoken.at(-1).text, "Hello!");
+  assert(q("#prev").disabled);
+  click("#next");
   await wait();
   click("#settings");
   click("#panel button");
@@ -164,18 +173,35 @@ async function run() {
   w.__TAURI__.core.invoke = async (cmd, data, opts) => {
     if (opts.headers["x-op"] !== "online") return invoke(cmd, data, opts);
     assert.equal(new TextDecoder().decode(data), source);
-    const sub = new TextEncoder().encode("WEBVTT\n\n00:00:00.000 --> 00:00:01.500\nHello!");
+    const sub = new TextEncoder().encode("WEBVTT\n\n00:00:00.000 --> 00:00:01.500\nHello!\n\n00:00:01.500 --> 00:00:03.000\nNext.");
     const packet = new Uint8Array(4 + sub.length + 1);
     new DataView(packet.buffer).setUint32(0, sub.length, true);
     packet.set(sub, 4);
     return packet;
   };
+  const plays = [];
+  w.URL.createObjectURL = () => "blob:test";
+  w.URL.revokeObjectURL = () => {};
+  w.requestAnimationFrame = () => 1;
+  w.AudioContext = class { async decodeAudioData(){throw Error("mock")} close(){} };
+  w.HTMLMediaElement.prototype.play = async function(){ plays.push(this.currentTime); };
   click("#add");
   q('#panel input[type=url]').value = source;
   click("#panel .green");
   await wait();
   assert.equal(q("#lessonLink").textContent, source);
   assert(!q("#lessonLink").hidden);
+  click("#next");
+  await wait();
+  click("#prev");
+  await wait();
+  assert.deepEqual(plays, [1.5, 0]);
+  click("#next");
+  click("#prev");
+  click("#next");
+  await wait();
+  assert.deepEqual(plays, [1.5, 0, 1.5]);
+  console.log("PASS: prev/next autoplay, boundaries, rapid navigation and TTS");
   const first = q("#list button").title;
   const second = q("#list button:nth-child(2)").title;
   click("#list button:nth-child(2)");
