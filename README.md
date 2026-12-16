@@ -1,3 +1,4 @@
+<img width="1375" height="703" alt="image" src="https://github.com/user-attachments/assets/b0c3a5df-912b-4a86-a709-8ad17dc9fe13" />
 # Practice English
 
 [English](README.en.md) · v0.1.0 · [MIT](LICENSE)
