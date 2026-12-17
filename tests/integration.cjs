@@ -9,7 +9,7 @@ const bin = path.resolve(
   "target/release/practice-english" +
     (process.platform === "win32" ? ".exe" : ""),
 );
-function mount() {
+function mount(clock) {
   const w = new JSDOM(fs.readFileSync("web/index.html", "utf8"), {
     url: "http://localhost",
     runScripts: "outside-only",
@@ -41,6 +41,11 @@ function mount() {
   w.HTMLDialogElement.prototype.close = function () {
     this.open = false;
   };
+  if (clock) {
+    w.Date.now = () => clock.now;
+    w.setInterval = fn => { clock.tick = fn; return 1; };
+    Object.defineProperty(w.document, "hidden", {get: () => !!clock.hidden});
+  }
   w.eval(fs.readFileSync("web/app.js", "utf8"));
   return w;
 }
@@ -95,12 +100,43 @@ async function checkRecording(w, click, q) {
   console.log("PASS: stop and replay latest audio before scoring, retry and save-only");
 }
 async function run() {
-  let w = mount(),
+  const clock = {now: new Date(2026,11,16,23,58,59).getTime()};
+  const advance = seconds => {
+    while (seconds-- > 0) { clock.now += 1000; clock.tick(); }
+  };
+  let w = mount(clock),
     q = (s) => w.document.querySelector(s),
     click = (s) => q(s).click();
   await wait();
   assert.match(q("#sentence").textContent, /latte/);
+  click("#play");
+  advance(63);
+  click("#daily");
+  assert.match(q("#dayDetail").textContent,/00:00:02/);
+  assert.equal(q(".dailySummary b").textContent,"1");
+  click('[data-date="2026-12-16"]');
+  assert.match(q("#dayDetail").textContent,/00:01:01/);
+  click("#calendar .row button");
+  assert(q('[data-date="2026-11-01"]'));
+  click("#calendar .row button:last-child");
+  assert(q('[data-date="2026-12-18"]').disabled);
+  click("#close");
+  click("#play");
+  clock.hidden = true;
+  w.document.dispatchEvent(new w.Event("visibilitychange"));
+  advance(65);
+  assert.match(q("#dailyTime").textContent,/00:00:02/);
+  clock.hidden = false;
+  w.document.dispatchEvent(new w.Event("visibilitychange"));
+  click("#play");
   await checkRecording(w, click, q);
+  advance(55);
+  assert.match(q("#dailyTime").textContent,/00:00:47/);
+  click("#daily");
+  assert.equal(q(".dailySummary b").textContent,"2");
+  assert.deepEqual(q("#dailyCount").textContent.match(/\d+/g),["3","3"]);
+  click("#close");
+  console.log("PASS: midnight, calendar, idle timeout, streak and repeated takes");
   click("#modes button:nth-child(3)");  const concealed = () => {
     assert.equal(q("#zhText").textContent,"");
     assert(q("#zhText").hidden);
@@ -219,6 +255,9 @@ async function run() {
   await wait();
   assert.equal(q("#lessonLink").textContent, source);
   assert(q("#list button").classList.contains("active"));
+  click("#daily");
+  assert.equal(q(".dailySummary div:last-child b").textContent,"3");
+  assert.equal(q(".dailySummary div:nth-child(2) b").textContent,"2");
   console.log("PASS: stable sidebar order, selection, reload and link switching");
   w.close();
   console.log(

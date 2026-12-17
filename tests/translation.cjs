@@ -7,7 +7,7 @@ const sentence = 'He said "Hi!" & left.';
 async function test(winner) {
   const dom = {}, calls = [], x = {s:sentence};
   const context = {
-    cue:()=>x, mode:1, local:false, state:{lessons:[]}, enc:new TextEncoder(),
+    practiceActivity(){}, cue:()=>x, mode:1, local:false, state:{lessons:[]}, enc:new TextEncoder(),
     decode:b=>b.toString(), tr:s=>s, $:id=>dom[id]??={setAttribute(){}},
     set:(id,s)=>dom[id].text=s, save(){},fail(e){throw e},
     async call(op,key,input) {
