@@ -35,6 +35,14 @@ It can take a few tries to match the speaker’s rhythm. One quick reply is enou
 
 Clicking “Show Chinese” uses a saved translation or sends the sentence to Microsoft Edge translation (temporary token, no user API key), then on failure to MyMemory and finally to Google without another prompt. Online services can change or impose quotas. Only import permitted materials and follow provider terms. No cookies or bundled media. External tools, models and third-party dependencies have separate licenses.
 
+## Daily check-ins
+
+Open **Daily practice** in the sidebar and select a date to see recording time and takes. The calendar also shows your streak, total days completed and total takes.
+
+**Record 10 minutes of valid takes in a day to check in automatically.** Each saved take counts at its actual duration, including retakes of the same sentence. Listening, replaying, idle time and rejected silent or short clips do not count.
+
+Recordings that cross local midnight contribute time to both days and one take to the day they end. Earlier take counts are kept. Legacy activity time does not count toward the recording goal.
+
 ## Optional browser preview
 
 Open Practice-English.html in a modern browser for a standalone sample. Paste English or select TXT, VTT or SRT. Choose Blind, Listen, Shadow or Continuous. Click words to pronounce or save them. The preview uses browser speech and IndexedDB. It does not run Whisper.
