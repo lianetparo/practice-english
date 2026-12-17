@@ -20,6 +20,14 @@ The optional macOS setup-mac.command uses Homebrew and downloads the English-onl
 
 Clicking “Show Chinese” uses a saved translation or sends the sentence to Microsoft Edge translation (temporary token, no user API key), then on failure to MyMemory and finally to Google without another prompt. Online services can change or impose quotas. Only import permitted materials and follow provider terms. No cookies or bundled media. External tools, models and third-party dependencies have separate licenses.
 
+## Daily check-ins
+
+Open **Daily practice** in the sidebar and select a date to see recording time and takes. The calendar also shows your streak, total days completed and total takes.
+
+**Record 10 minutes of valid takes in a day to check in automatically.** Each saved take counts at its actual duration, including retakes of the same sentence. Listening, replaying, idle time and rejected silent or short clips do not count.
+
+Recordings that cross local midnight contribute time to both days and one take to the day they end. Earlier take counts are kept. Legacy activity time does not count toward the recording goal.
+
 ## macOS desktop development build
 
 Fetch the crates with cargo fetch --manifest-path src-tauri/Cargo.toml, then run bash package-mac.sh. The local ad-hoc build in dist is not notarized. Run bash Install-Small-en.command for the verified English-only model, whisper-cli and FFmpeg. Text practice works without the model.

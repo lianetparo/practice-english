@@ -614,7 +614,6 @@ aside #daily {
     const dialog = document.querySelector("dialog"), panel = $("panel");
     function openPanel(title, ...nodes) {
         stop();
-        pauseTimer();
         dialog.querySelector("h3").textContent = title;
         panel.replaceChildren(...nodes);
         dialog.showModal();
@@ -818,7 +817,6 @@ aside #daily {
                 audio.playbackRate = rate();
                 audio.onended = done;
                 await audio.play();
-                practiceActivity();
                 function tick() {
                     if (id !== seq)
                         return;
@@ -846,7 +844,6 @@ aside #daily {
             let u = new SpeechSynthesisUtterance(x.s);
             u.lang = "en-US";
             u.rate = rate();
-            practiceActivity();
             u.onend = done;
             u.onboundary = (e) => {
                 if (seq === id)
@@ -923,11 +920,13 @@ aside #daily {
                     if (bytes.length < 500)
                         throw Error(tr("录音过短", "Too short"));
                     const ctx = new AudioContext();
+                    let recordingMs;
                     try {
                         let buf = await ctx.decodeAudioData(bytes.slice().buffer);
-                        if (buf.duration < 0.28 ||
+                        if (!Number.isFinite(buf.duration) || buf.duration < 0.28 ||
                             !buf.getChannelData(0).some((v) => Math.abs(v) > 0.012))
                             throw Error(tr("录音太短或静音", "Too short or silent"));
+                        recordingMs = buf.duration * 1000;
                     }
                     finally {
                         await ctx.close();
@@ -937,7 +936,7 @@ aside #daily {
                     let old = x.rec, id = uid();
                     await call("put", id, bytes);
                     if (journalReady) {
-                        entry(completedAt).takes++;
+                        addRecording(completedAt, recordingMs);
                         dirty = true;
                         updateDaily();
                         await flushJournal();
@@ -965,7 +964,6 @@ aside #daily {
                 }
             };
             r.start();
-            practiceActivity();
             finishRecording = finish;
             $("record").disabled = $("replay").disabled = false;
             set("replay", tr("▷ 听录音", "▷ Replay"));
@@ -1006,7 +1004,6 @@ aside #daily {
                 takeURL = "";
         };
         await take.play();
-        practiceActivity();
     }
     async function replay(x) {
         if (!x.rec || busy)
@@ -1077,7 +1074,6 @@ aside #daily {
     }
     $("editZh").onclick = editChinese;
     $("translation").onclick = async () => {
-        practiceActivity();
         if (mode === 0 && blind) {
             blind = false;
             render();
@@ -1131,7 +1127,6 @@ aside #daily {
         }))));
     }
     function speakWord(w) {
-        practiceActivity();
         speechSynthesis.cancel();
         let u = new SpeechSynthesisUtterance(w);
         u.lang = "en-US";
@@ -1162,9 +1157,23 @@ aside #daily {
         const s = Math.floor(ms / 1000);
         return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(pad).join(":");
     }
-    const earned = (d) => !!d && (d.takes > 0 || d.ms >= 60000);
+    // Legacy "ms" measured app activity and cannot establish recording time.
+    const earned = (d) => (d?.recordingMs ?? 0) >= 10 * 60 * 1000;
     function entry(t) {
-        return journal.days[dayKey(t)] ??= { ms: 0, takes: 0 };
+        return journal.days[dayKey(t)] ??= { recordingMs: 0, takes: 0 };
+    }
+    function addRecording(end, ms) {
+        // Split at local midnight, but count the take once when it finishes.
+        const midnight = new Date(end);
+        midnight.setHours(0, 0, 0, 0);
+        const today = entry(end);
+        today.takes++;
+        const current = Math.min(ms, end - midnight.getTime());
+        today.recordingMs = (today.recordingMs ?? 0) + current;
+        if (ms > current) {
+            const yesterday = entry(midnight.getTime() - 1);
+            yesterday.recordingMs = (yesterday.recordingMs ?? 0) + (ms - current);
+        }
     }
     function totals() {
         const days = Object.values(journal.days);
@@ -1174,54 +1183,22 @@ aside #daily {
         };
     }
     // Keep practice statistics independent of restorable lesson snapshots.
-    let lastTick = 0, until = 0, lastWrite = 0, dirty = false, journalReady = false;
+    let dirty = false, journalReady = false;
     let writes = Promise.resolve();
     function flushJournal() {
         if (!dirty || !journalReady)
             return writes;
         const data = enc.encode(JSON.stringify(journal));
         dirty = false;
-        lastWrite = Date.now();
         writes = writes.then(async () => { await call("write", "daily", data); })
             .catch(e => { dirty = true; fail(e); });
         return writes;
-    }
-    function advance(now) {
-        const end = Math.min(until, now);
-        // Skip suspended intervals and split active time at local midnight.
-        if (now >= lastTick && now - lastTick < 10000) {
-            while (lastTick < end) {
-                const midnight = new Date(lastTick);
-                midnight.setHours(24, 0, 0, 0);
-                const next = Math.min(end, midnight.getTime());
-                entry(lastTick).ms += next - lastTick;
-                lastTick = next;
-                dirty = true;
-            }
-        }
-        else
-            until = 0;
-        lastTick = now;
-    }
-    let background = false;
-    function practiceActivity() {
-        if (!journalReady || document.hidden || background)
-            return;
-        const now = Date.now();
-        advance(now);
-        until = now + 45000;
-    }
-    function pauseTimer() {
-        advance(Date.now());
-        until = 0;
-        flushJournal();
-        updateDaily();
     }
     function updateDaily() {
         const d = journal.days[dayKey(Date.now())];
         set("dailyTitle", tr("每日打卡", "Daily practice"));
         set("dailyBadge", earned(d) ? tr("✓ 已打卡", "✓ Done") : tr("待打卡", "Pending"));
-        set("dailyTime", tr("今日学习 ", "Today ") + duration(d?.ms ?? 0));
+        set("dailyTime", tr("今日录音 ", "Recorded ") + duration(d?.recordingMs ?? 0));
         set("dailyCount", tr("今日跟读 ", "Takes today ") + (d?.takes ?? 0) +
             tr(" 次 · 累计 ", " · Total ") + totals().count + tr(" 次", ""));
     }
@@ -1234,45 +1211,25 @@ aside #daily {
             dirty = journal.previous > 0;
         }
         journalReady = true;
-        lastTick = Date.now();
         flushJournal();
-        document.addEventListener("visibilitychange", () => {
-            if (document.hidden)
-                pauseTimer();
-            else {
-                if (playing || finishRecording || !take.paused)
-                    practiceActivity();
-                updateDaily();
-            }
-        });
-        window.addEventListener("pagehide", pauseTimer);
-        window.addEventListener("blur", () => { background = true; pauseTimer(); });
-        window.addEventListener("focus", () => {
-            background = false;
-            if (playing || finishRecording || !take.paused)
-                practiceActivity();
-        });
-        let today = dayKey(lastTick);
+        let today = dayKey(Date.now());
+        function refreshDate() {
+            const key = dayKey(Date.now());
+            if (key === today)
+                return;
+            today = key;
+            updateDaily();
+            if (dialog.open && document.getElementById("calendar"))
+                showCalendar();
+        }
+        document.addEventListener("visibilitychange", refreshDate);
         window.setInterval(() => {
-            const now = Date.now();
-            const changed = today !== dayKey(now);
-            today = dayKey(now);
-            if (until || changed) {
-                advance(now);
-                if (!document.hidden && until && (playing || finishRecording || !take.paused))
-                    until = now + 45000;
-                if (now >= until)
-                    until = 0;
-                updateDaily();
-                if (changed && dialog.open && document.getElementById("calendar"))
-                    showCalendar();
-            }
-            if (dirty && (!until || changed || now - lastWrite >= 5000))
+            refreshDate();
+            if (dirty)
                 flushJournal();
-        }, 1000);
+        }, 5000);
     }
     function showCalendar() {
-        advance(Date.now());
         const now = new Date(Date.now()), today = dayKey(now.getTime());
         const cursor = new Date(now);
         if (!earned(journal.days[today]))
@@ -1326,13 +1283,13 @@ aside #daily {
             function pick(key) {
                 const d = journal.days[key];
                 grid.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.date === key)));
-                detail.replaceChildren(el("b", key + (earned(d) ? tr("  ✓ 已打卡", "  ✓ Done") : "")), el("span", tr("学习 ", "Study ") + duration(d?.ms ?? 0) + tr(" · 跟读 ", " · Takes ") + (d?.takes ?? 0) + tr(" 次", "")));
+                detail.replaceChildren(el("b", key + (earned(d) ? tr("  ✓ 已打卡", "  ✓ Done") : "")), el("span", tr("录音 ", "Recorded ") + duration(d?.recordingMs ?? 0) + tr(" · 跟读 ", " · Takes ") + (d?.takes ?? 0) + tr(" 次", "")));
             }
             cal.replaceChildren(row(prev, el("b", month.toLocaleDateString(state.en ? "en-US" : "zh-CN", { year: "numeric", month: "long" })), next), grid);
             pick(selected);
         }
         drawMonth(today);
-        const note = el("small", tr("每天学习满 1 分钟或保存一次有效跟读，自动打卡。重复跟读计次，回放不计。暂停练习 45 秒后停止计时。", "Study for 1 minute or save a valid take to check in. Retakes count, replays do not. Timing pauses after 45 seconds of inactivity."));
+        const note = el("small", tr("每天有效跟读录音累计满 10 分钟自动打卡。同一句重录也累加，听原音和回放不计时。", "Record 10 minutes of valid takes in a day to check in. Retakes count. Listening and replaying do not."));
         if (journal.previous)
             note.append(tr(" 累计含升级前保留的录音 ", " Total includes ") + journal.previous + tr(" 条，不计入每日打卡。", " earlier recordings without dates."));
         openPanel(tr("每日打卡", "Daily practice"), summary, cal, detail, note);
